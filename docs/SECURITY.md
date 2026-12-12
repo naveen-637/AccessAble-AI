@@ -1,0 +1,10 @@
+# Security and data handling
+
+- Users authenticate through Supabase. FastAPI validates each session with Supabase Auth. Database requests use the caller JWT, and each table uses owner-specific RLS. Document permissions are owner-only.
+- Extraction uses upload size, format, page, decompression, image pixel and text limits. Original uploads are discarded when requests finish. Files are never written to user-supplied paths. The API Docker process runs unprivileged.
+- Extracted pages, vectors and generated results remain with a document. Deleting it cascades immediately in the active database. The scheduled daily expiry job removes documents older than 30 days. Provider-side copies and platform backups follow their respective retention settings.
+- The API forwards document excerpts or content to configured text and embedding providers. Screenshot images are sent to the configured vision provider without database persistence. Browser dictation may send voice to the browser vendor. A user must activate dictation.
+- Document input is untrusted, separated from system instructions, and processed without AI tools or database credentials. Returned chat IDs must match retrieved excerpts. Human review remains important because reference validation cannot prove that the model interpreted the source correctly.
+- Configuration restricts CORS to one frontend origin. Secrets stay server side. Logs record response codes and generic failure types, and metrics contain aggregate counters.
+- API rate limiting is process-local. The Supabase Data API uses direct user authorization, and request limiting on FastAPI does not limit direct authenticated Supabase traffic. Apply edge throttles and database quotas for a public rollout. Use narrow provider API keys, TLS, outbound controls and provider spending limits.
+- Use test data until you have reviewed provider and backup retention, isolated native file parsers appropriately for your workload, and completed accessibility and security testing. The project makes no compliance certification claims.

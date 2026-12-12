@@ -1,0 +1,19 @@
+services:
+  api:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      EMBEDDING_URL: http://embeddings:8001/embed
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - embeddings
+  embeddings:
+    build: ./embeddings
+    environment:
+      EMBEDDING_KEY: ${EMBEDDING_KEY:?Set EMBEDDING_KEY}
+      PORT: 8001
+    volumes:
+      - model-cache:/home/embedder/.cache
+volumes:
+  model-cache:

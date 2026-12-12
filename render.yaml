@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: accessable-ai-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: VISION_MODEL
+        sync: false
+      - key: EMBEDDING_URL
+        sync: false
+      - key: EMBEDDING_KEY
+        sync: false
+      - key: AI_TIMEOUT_SECONDS
+        value: "55"
+      - key: EMBEDDING_MAX_CHUNKS
+        value: "48"
+      - key: EMBEDDING_TIMEOUT_SECONDS
+        value: "90"
+      - key: MONITOR_TOKEN
+        generateValue: true
+  - type: web
+    name: accessable-ai-embeddings
+    runtime: docker
+    plan: free
+    rootDir: embeddings
+    dockerfilePath: ./Dockerfile.onnx
+    healthCheckPath: /ready
+    envVars:
+      - key: EMBEDDING_KEY
+        sync: false
