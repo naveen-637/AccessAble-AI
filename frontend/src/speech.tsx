@@ -1,3 +1,4 @@
+
 import {useEffect,useRef,useState} from 'react'
 import {errorText,synthesizeTamil} from './api'
 import type {Language} from './api'
@@ -95,31 +96,49 @@ export function TamilAudio({text,token,speed}:{text:string,token:string,speed:nu
   const [url,setUrl]=useState('')
   const [message,setMessage]=useState('')
   const [busy,setBusy]=useState(false)
+  const [tamilSpeed,setTamilSpeed]=useState(speed)
+  const player=useRef<HTMLAudioElement|null>(null)
   const excerpt = useRef('')
   excerpt.current = Array.from(text.trim()).slice(0,600).join('')
+
+  useEffect(()=>{setTamilSpeed(speed)},[speed])
+
   useEffect(()=>{
     setAudio(null);setMessage('')
   },[text])
+
   useEffect(()=>{
     if(!audio) {setUrl('');return}
     const source=URL.createObjectURL(audio)
     setUrl(source)
     return ()=>URL.revokeObjectURL(source)
   },[audio])
+
+  useEffect(()=>{
+    if(player.current) player.current.playbackRate=tamilSpeed
+  },[tamilSpeed,url])
+
   async function generate() {
     const submitted = excerpt.current
     setBusy(true);setMessage('Generating Tamil audio…');setAudio(null)
     try {
-      const result=await synthesizeTamil(token,submitted,speed)
+      const result=await synthesizeTamil(token,submitted,tamilSpeed)
       if(excerpt.current===submitted) {setAudio(result);setMessage('Tamil audio is ready.')}
     } catch(error) {if(excerpt.current===submitted)setMessage(errorText(error))}
     finally {setBusy(false)}
   }
+
   return <div className="stack tamil-audio">
     <p><strong>Tamil read aloud</strong></p>
     <small>Generate up to 600 characters at a time. This sends the excerpt to your AccessAble AI server, which synthesizes a basic Tamil voice without a third-party speech API.</small>
+    <label>
+      Tamil audio speed ({tamilSpeed}×)
+      <select value={tamilSpeed} onChange={e=>setTamilSpeed(Number(e.target.value))}>
+        {[0.5,0.75,1,1.25,1.5,2].map(n=><option key={n} value={n}>{n}×</option>)}
+      </select>
+    </label>
     <button type="button" className="secondary" disabled={busy||!text.trim()} onClick={()=>void generate()}>Generate Tamil audio</button>
     {message && <small role="status">{message}</small>}
-    {url && <audio controls src={url} aria-label="Generated Tamil audio"/>}
+    {url && <audio ref={player} controls src={url} aria-label="Generated Tamil audio" onLoadedMetadata={e=>{e.currentTarget.playbackRate=tamilSpeed}}/>}
   </div>
 }
