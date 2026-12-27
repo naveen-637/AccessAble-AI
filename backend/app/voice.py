@@ -14,7 +14,7 @@ def tamil_wave(text: str, speed: float) -> bytes:
 
     try:
         # Slower speech for improved Tamil listening clarity.
-        safe_speed = max(90, min(130, round(115 * speed)))
+        safe_speed = max(80, min(230, round(115 * speed)))
 
         wave = subprocess.run(
             [
