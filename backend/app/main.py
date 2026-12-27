@@ -157,9 +157,7 @@ async def health():
 @app.get("/ready")
 async def ready():
     db = Database("")
-    db.headers = {"apikey": config.supabase_key}
     await db.request("GET", "/auth/v1/health")
-    await db.rest("GET", "")
     return {"status": "ready"}
 
 
