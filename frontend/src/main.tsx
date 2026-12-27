@@ -245,7 +245,13 @@ function Workspace({session}:{session:Session}) {
           <div className="stack"><section className="card stack"><h2>Document tools</h2>
             <form className="stack" onSubmit={e=>{e.preventDefault();setResult(null);void task(async()=>{
               const endpoint = `/documents/${detail.id}`
-              const answer=await call<Result>(endpoint+'/actions','POST',{mode,level,question,selection:mode==='translate'||mode==='simplify'?selection:'',language:outputLanguage})
+              const answer=await call<Result>(endpoint+'/actions','POST',{
+  mode,
+  level,
+  question,
+  selection: (mode === 'translate' || mode === 'simplify') && selection.length <= 6000 ? selection : '',
+  language: outputLanguage
+})
               setResult(answer)
               setDetail(await call<Detail>(endpoint))
               await refresh()
